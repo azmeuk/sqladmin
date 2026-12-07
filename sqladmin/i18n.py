@@ -353,7 +353,12 @@ def _negotiate_from_header(header: str, available: list[str]) -> str | None:
         preferred.append((quality, value.strip()))
 
     ordered = [v for _, v in sorted(preferred, key=lambda i: i[0], reverse=True)]
-    return negotiate_locale(ordered, available, sep="-")
+    matched = negotiate_locale(ordered, available, sep="-")
+    if matched is None:
+        return None
+
+    # Babel returns the visitor's spelling ("FR"), not the code from `available`.
+    return next((code for code in available if code.lower() == matched.lower()), None)
 
 
 class LocaleMiddleware:

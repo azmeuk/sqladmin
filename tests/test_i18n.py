@@ -218,6 +218,19 @@ def test_negotiate_from_header(header: str, expected: str | None) -> None:
     assert _negotiate_from_header(header, SUPPORTED_LOCALES) == expected
 
 
+@pytest.mark.parametrize("header", ["FR", "FR-fr", "Fr-CA"])
+def test_negotiate_returns_configured_spelling(header: str) -> None:
+    from sqladmin.i18n import _negotiate_from_header
+
+    assert _negotiate_from_header(header, ["en", "fr"]) == "fr"
+
+
+def test_upper_case_accept_language_header(client: TestClient) -> None:
+    response = client.get("/admin/user/list", headers={"accept-language": "DE"})
+
+    assert "Suche" in response.text
+
+
 def test_negotiate_respects_quality_order() -> None:
     from sqladmin.i18n import _negotiate_from_header
 
